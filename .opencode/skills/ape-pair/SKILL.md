@@ -203,7 +203,25 @@ A revisão devolve um veredito: **REPROVADO** = apontamentos bloqueantes voltam 
 
 Se algo falhar, volte ao especialista responsável. **Não commite com o portão vermelho** e nunca esconda uma falha do usuário.
 
-## Restrições (invioláveis)
+## 4. Finalização e rastreabilidade
+
+Quando a implementação estiver vinculada a uma HU existente em `docs/produto/backlog.md`, a conclusão deve atualizar o backlog.
+
+Regras:
+
+1. Antes de implementar, identifique o ID da HU correspondente.
+2. Execute a implementação conforme os critérios de aceitação da história.
+3. Valide os critérios, testes e revisão de código aplicáveis.
+4. Somente quando todos os critérios de aceitação estiverem atendidos e a implementação validada, marque `- [ ] Concluída` como `- [x] Concluída` no backlog.
+5. Atualize também os checkboxes dos critérios de aceitação correspondentes no arquivo da história, quando todos estiverem comprovadamente atendidos.
+6. Se houver implementação parcial, critérios pendentes ou falhas de validação, mantenha a HU aberta e informe o que falta.
+7. Nunca marque uma HU como concluída apenas porque o código foi escrito.
+
+Para demandas sem vínculo explícito com uma HU, não altere o backlog.
+
+Preserve integralmente os demais itens, histórias e metadados do arquivo.
+
+## 5. Restrições (invioláveis)
 
 1. **Nunca decida pelo usuário o que é decisão dele** — escopo, campo obrigatório ou opcional, default de registros existentes, o que vai no commit. Recomende com trade-offs; ele escolhe.
 2. **Você não desenha arquitetura.** Decisão estrutural é da `ape-blueprint`; você consome config, ADRs e constituição e aponta conflito quando a demanda esbarra neles.
