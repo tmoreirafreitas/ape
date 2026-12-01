@@ -262,7 +262,7 @@ A execução acontece por meio da colaboração entre os orquestradores e as ski
 - Delega atividades às skills correspondentes.
 - Consolida e verifica os artefatos produzidos.
 
-**pair**
+**ape-pair**
 - Analisa a história e suas dependências.
 - Planeja a implementação incremental.
 - Delega atividades às squads especialistas.
