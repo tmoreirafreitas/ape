@@ -1,0 +1,37 @@
+{
+  "skill_name": "ape-backlog",
+  "evals": [
+    {
+      "id": 0,
+      "name": "agendamento-consultas",
+      "prompt": "Quero um backlog para uma plataforma de agendamento de consultas. Pacientes buscam profissionais por especialidade, veem horários livres, agendam e recebem confirmação. Profissionais cadastram sua disponibilidade e podem cancelar consultas. A plataforma precisa de login para pacientes e profissionais. Pagamento fica para uma fase futura.",
+      "expected_output": "Backlog em português com Contexto e histórias verticais, cada uma com ID [HU-XXX-nome-em-kebab-case] e checklist '- [ ] Concluída'.",
+      "files": [],
+      "assertions": [
+        "Cada HU tem um cabeçalho no formato [HU-XXX-nome-em-kebab-case]",
+        "Os IDs HU são sequenciais a partir de HU-001, sem lacunas",
+        "Cada HU tem o checklist '- [ ] Concluída' desmarcado logo abaixo do ID",
+        "Cada história segue o formato 'Como <ator>, quero <ação>, para <benefício>'",
+        "Todo 'Requer: HU-XXX' aponta para um ID existente no backlog",
+        "Não há critérios de aceitação, estimativas, prioridades ou detalhes de implementação",
+        "O backlog tem no máximo 15 histórias"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "financas-pessoais",
+      "prompt": "preciso fatiar uma ideia: um app de finanças pessoais onde o usuário registra gastos por categoria, define um orçamento mensal e recebe um alerta quando passa do limite. ele também quer exportar um relatório em csv. o app tem login e cada usuário só vê os próprios dados.",
+      "expected_output": "Backlog em português com Contexto e histórias verticais, cada uma com ID [HU-XXX-nome-em-kebab-case] e checklist '- [ ] Concluída'.",
+      "files": [],
+      "assertions": [
+        "Cada HU tem um cabeçalho no formato [HU-XXX-nome-em-kebab-case]",
+        "Os IDs HU são sequenciais a partir de HU-001, sem lacunas",
+        "Cada HU tem o checklist '- [ ] Concluída' desmarcado logo abaixo do ID",
+        "Cada história segue o formato 'Como <ator>, quero <ação>, para <benefício>'",
+        "Todo 'Requer: HU-XXX' aponta para um ID existente no backlog",
+        "Não há critérios de aceitação, estimativas, prioridades ou detalhes de implementação",
+        "O backlog tem no máximo 15 histórias"
+      ]
+    }
+  ]
+}

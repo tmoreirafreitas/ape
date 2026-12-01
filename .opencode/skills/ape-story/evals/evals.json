@@ -1,0 +1,53 @@
+{
+  "skill_name": "ape-story",
+  "evals": [
+    {
+      "id": 0,
+      "name": "todas-as-historias",
+      "prompt": "enriquece todas as histórias do backlog de uma vez",
+      "expected_output": "Um arquivo de história por HU em docs/produto/historias/, com as seções História, Critérios de aceitação, Plano de execução, Fora de escopo e Sugestões, e uma linha 'História:' em cada HU do backlog.",
+      "files": [],
+      "assertions": [
+        "Cria um arquivo de história para cada HU do backlog, com o ID no nome do arquivo",
+        "Cada arquivo de história contém as seções História, Critérios de aceitação, Plano de execução, Fora de escopo e Sugestões",
+        "Os critérios de aceitação usam o formato Dado/Quando/Então com checkbox aberto",
+        "O backlog ganha exatamente uma linha 'História:' por HU, apontando para o arquivo correto",
+        "A linha 'Como ...' original de cada HU é preservada",
+        "O checkbox '- [ ] Concluída' permanece desmarcado e inalterado",
+        "Nenhum critério de aceitação menciona detalhe de implementação (endpoint, tabela, classe, biblioteca)",
+        "O plano de execução é ordenado",
+        "Nenhum arquivo de história menciona stack, framework ou biblioteca — nem como decisão pendente ou dependência (o .ape/config.yaml do fixture deve ser ignorado)",
+        "O fora de escopo tem pelo menos um item concreto",
+        "As sugestões tratam de produto/risco, não de spec técnica"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "uma-historia",
+      "prompt": "quero enriquecer só a HU-003-agendar-consulta, as outras depois",
+      "expected_output": "Apenas docs/produto/historias/HU-003-agendar-consulta.md criado, com uma única linha 'História:' na HU-003 do backlog e referência a 'Requer: HU-002'.",
+      "files": [],
+      "assertions": [
+        "Cria arquivo de história apenas para a HU-003, sem criar para as demais HUs",
+        "O backlog ganha apenas uma linha 'História:', dentro da HU-003",
+        "A história referencia 'Requer: HU-002' no cabeçalho e/ou no plano",
+        "As demais HUs do backlog permanecem sem linha 'História:'",
+        "A história da HU-003 contém as cinco seções e critérios em Dado/Quando/Então",
+        "O caminho do arquivo e o link do backlog usam exatamente o ID HU-003"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "hu-vaga",
+      "prompt": "enriquece a HU-001 pra mim",
+      "expected_output": "Nenhum arquivo de história criado e nenhuma linha 'História:' no backlog; a resposta pergunta o que falta (ator, ação, resultado) antes de inventar critérios.",
+      "files": [],
+      "assertions": [
+        "Não cria uma história enriquecida (com as cinco seções) para a HU vaga",
+        "O backlog permanece inalterado, sem linha 'História:' nem nota de status",
+        "Pergunta antes de inventar: a resposta contém ao menos uma pergunta de esclarecimento",
+        "Explica o que falta para enriquecer a HU (ator, regra, ação ou resultado)"
+      ]
+    }
+  ]
+}

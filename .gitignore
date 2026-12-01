@@ -1,0 +1,21 @@
+# Estado transitório do APE na máquina — o contrato `.ape/config.yaml` é versionado, a memória não.
+.ape/memory.md
+
+# Segredos locais e certs de dev (ADR-0005 / ADR-0006: segredo nunca no repositório)
+infra/.env
+infra/certs/
+*.pfx
+*.key
+
+# Artefatos de build e teste da stack (.NET / Angular) — ADR-0002, ADR-0003
+bin/
+obj/
+node_modules/
+dist/
+TestResults/
+coverage/
+.angular/
+
+# Artefatos gerados pelos scripts Python das skills (validadores, evals)
+__pycache__/
+*.pyc
