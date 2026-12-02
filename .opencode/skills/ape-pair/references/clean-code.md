@@ -69,6 +69,8 @@ Código limpo não nasce limpo — **fica** limpo por refinamento sucessivo: pri
 
 ## Testes (as 3 Leis do TDD + F.I.R.S.T.)
 
+- **As 3 Leis do TDD**: (1) não escreva código de produção até existir um teste que falhe; (2) não escreva mais teste do que o suficiente para falhar — não compilar já é falhar; (3) não escreva mais código de produção do que o suficiente para o teste atual passar.
+- **Red-Green-Refactor**: o ciclo é por comportamento — RED (teste que falha pelo motivo certo), GREEN (mínimo para passar), REFACTOR (melhoria estrutural com a suíte verde). O `ape-pair` orquestra o ciclo; as skills de teste definem nível e profundidade.
 - Teste é código de primeira classe: mesma qualidade do código de produção.
 - Um conceito por teste; estrutura **Arrange / Act / Assert** (ou Given/When/Then).
 - **F**ast, **I**ndependent (sem ordem entre testes), **R**epeatable (qualquer ambiente), **S**elf-validating (passa/falha, sem inspeção manual), **T**imely (junto com o código, não "depois").
