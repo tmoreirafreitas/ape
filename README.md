@@ -4,7 +4,7 @@
 
 **Engenharia de software colaborativa entre humanos e agentes de Inteligência Artificial.**
 
-O APE é uma metodologia de engenharia de software inspirada em Extreme Programming (XP), orientada por Fatia Vertical (História do Usuário HU), governança arquitetural e desenvolvimento incremental.
+O APE é uma metodologia de engenharia de software inspirada em Extreme Programming (XP), orientada por Vertical Slice (História do Usuário HU), governança arquitetural e desenvolvimento incremental.
 
 Seu propósito é ampliar a capacidade do engenheiro de software por meio da colaboração com agentes de IA especializados, preservando a autoridade humana sobre as decisões e priorizando qualidade, simplicidade, manutenibilidade e evolução contínua.
 
@@ -22,7 +22,7 @@ Entre as principais evoluções estão:
 - Constitution como fonte normativa das regras de engenharia do projeto.
 - Descoberta funcional e geração de backlog a partir de narrativas.
 - Especificação progressiva de histórias de usuário.
-- Desenvolvimento orientado a Fatia Vertical (História do Usuário HU).
+- Desenvolvimento orientado a Vertical Slice (História do Usuário HU).
 - Especialização das responsabilidades de persistência, segurança, testes e revisão.
 - Governança humana sobre decisões de negócio, arquitetura e tecnologia.
 
@@ -43,7 +43,7 @@ O resultado esperado é um processo de engenharia incremental, rastreável e ori
 | Princípio | Descrição |
 |---|---|
 | Human in the Loop | O usuário é a autoridade final sobre decisões de negócio, arquitetura e tecnologia. |
-| Fatia Vertical (História do Usuário HU) | O desenvolvimento é organizado em entregas verticais de valor, atravessando as camadas necessárias. |
+| Vertical Slice (História do Usuário HU) | O desenvolvimento é organizado em entregas verticais de valor, atravessando as camadas necessárias. |
 | Qualidade desde a construção | Testes, revisão e conformidade fazem parte do desenvolvimento, não são etapas opcionais posteriores. |
 | Evolução incremental | Arquitetura, documentação e implementação evoluem conforme as necessidades do produto. |
 | Responsabilidades especializadas | Cada skill possui uma responsabilidade delimitada e uma fonte de conhecimento própria. |
