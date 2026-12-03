@@ -290,19 +290,28 @@ A aplicação da metodologia busca proporcionar:
 
 ## Instalação e utilização
 
-O APE é organizado em skills compatíveis com o padrão Agent Skills, podendo ser utilizado em ambientes de desenvolvimento que suportem esse mecanismo.
+### Instalação
 
-Para utilizar o framework:
+A instalação das skills APE é realizada manualmente neste momento. Até a disponibilização de uma CLI própria para instalação e gerenciamento das skills, siga os passos abaixo.
 
-1. Disponibilize as skills do APE no diretório de skills reconhecido pela ferramenta de agentes utilizada.
-2. Configure o acesso às skills e aos mecanismos de delegação disponíveis no ambiente.
-3. Prepare a constituição de engenharia do projeto.
-4. Utilize `ape-backlog` para iniciar a descoberta e organização do produto.
-5. Utilize `ape-story` para especificar as histórias.
-6. Utilize `ape-blueprint` para estruturar a documentação arquitetural.
-7. Utilize `pair` para orquestrar a implementação.
+Copie a pasta `.opencode/` deste repositório para a raiz do seu projeto. Depois, conforme a ferramenta utilizada:
 
-Os caminhos de instalação e os mecanismos de delegação podem variar conforme o ambiente utilizado.
+- **Claude Code** → renomeie a pasta para `.claude`. Pronto.
+- **opencode** → utilize a pasta `.opencode/` como está. Curiosidade útil: o opencode também lê skills de `.claude/skills/`, então a pasta renomeada para `.claude` funciona nas duas ferramentas ao mesmo tempo, é o nome recomendado se você alterna entre elas.
+
+A instalação contém somente skills, sem agentes ou configurações adicionais. Tudo roda no agente da sua conversa.
+
+> **Nota:** Este procedimento é provisório. Uma CLI dedicada para instalação e gerenciamento das skills APE será disponibilizada futuramente.
+
+### Utilização
+
+Após a instalação, para utilizar o framework:
+
+1. Prepare a constituição de engenharia do projeto.
+2. Utilize `ape-backlog` para iniciar a descoberta e organização do produto.
+3. Utilize `ape-story` para especificar as histórias.
+4. Utilize `ape-blueprint` para estruturar a documentação arquitetural.
+5. Utilize `ape-pair` para orquestrar a implementação.
 
 ## Filosofia
 
