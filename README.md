@@ -211,6 +211,7 @@ O APE utiliza skills especializadas, organizadas por responsabilidade. Cada conh
 | `ape-backend-node` | Node.js e TypeScript. |
 | `ape-backend-python` | Python e frameworks backend. |
 | `ape-persistence-efcore` | Persistência, repositories, consultas e Entity Framework Core. |
+| `ape-persistence-dapper` | Persistência com Dapper, QueryModel, Query Builders orientados à intenção e transações explícitas. |
 
 ### Frontend
 
