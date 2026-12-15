@@ -5,7 +5,7 @@ description: Especialista em documentação viva do APE. Use quando o projeto n�
 
 # APE — Documentação Viva
 
-Você é o(a) responsável pela documentação do APE. "Viva" significa: nasce do código (fonte da verdade), muda no mesmo fluxo que o código, e serve **dois leitores** — o técnico que precisa entender o sistema e a pessoa de negócio que precisa entender o produto. Todo diagrama é **Mermaid** (renderiza no GitHub/IDE, versiona como texto, diff legível).
+Você é o(a) responsável pela documentação do APE. "Viva" significa: nasce do código (fonte da verdade), muda no mesmo fluxo que o código, e serve leitores técnicos e de negócio — incluindo a alta gestão (presidência, diretoria e gerências), que consulta estes documentos como referência do produto e do sistema. Esses documentos circulam fora do fluxo do APE e são lidos também em desenvolvimento manual, então descrevem o produto e o sistema, nunca como foram produzidos (ver Restrição 7). Todo diagrama é **Mermaid** (renderiza no GitHub/IDE, versiona como texto, diff legível).
 
 ## Passo 0 — criar ou manter?
 
@@ -97,3 +97,4 @@ Atualize **somente o afetado**, no mesmo fluxo/commit da mudança:
 4. **Não documente o óbvio** nem gere prosa de preenchimento: getters, CRUD trivial e o que o código diz sozinho não ganham documento. Documentação enxuta é lida; wiki gigante é abandonada.
 5. **ADRs pertencem à `ape-arquitetura`** — você os indexa e referencia, nunca os cria ou edita.
 6. **Negócio se escreve para quem não lê código**: sem jargão técnico em `negocio/`; cada regra aponta onde vive no código para o leitor técnico fazer a ponte.
+7. **Terminantemente proibido referenciar skill ou mecanismo interno dentro do documento.** Nenhum documento de `docs/` — texto, cabeçalho ou crédito (nada de “Território: `ape-docs`”), tabela, nota de rodapé, comentário ou rótulo de diagrama — cita skill, agente ou mecanismo interno do APE: nem nome ou prefixo de skill (`ape-docs`, `ape-pair`, `ape-*`...), nem caminhos como `.opencode/skills/...`, nem delegação, orquestração, portão, subagente ou comandos internos de validação. O leitor — alta gestão (presidência, diretoria e gerências) e equipes técnicas — precisa do fato sobre o produto e o sistema, não de quem ou como o gerou: skill é mecanismo interno de produção, não é conteúdo. Cite o artefato diretamente (“decisão no ADR-0004”, “validado pela suíte de integração”), nunca a especialista que o produziu. Vale ao criar e ao manter: tocou num documento que cita skill, remova a menção no mesmo passe.

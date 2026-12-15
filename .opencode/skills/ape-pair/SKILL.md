@@ -198,6 +198,7 @@ Se `docs/engenharia/constitution.md` existir, leia-a primeiro — o plano já na
 - frontend: model, formulário, validação, exibição, testes
 - documentação de API (OpenAPI/Swagger)
 
+
 Se a demanda **cria módulo/contexto novo, pede stack/integração nova ou viola o desenho dos ADRs**, acione `ape-blueprint` nesta etapa e só continue com a decisão registrada — plano que contraria o ADR aprovado morre no portão.
 
 Se a demanda tocar autenticação, autorização, senha/token, upload, dados pessoais/sensíveis, endpoint público novo ou dependência nova, consulte `ape-seguranca` **nesta etapa** e incorpore os requisitos dela ao plano — segurança entra no desenho, não no retrabalho.
@@ -218,9 +219,9 @@ ape-database   → migration: o schema é o contrato
 ape-backend-*  → por comportamento da HU:
                    RED (teste que falha) → GREEN (mínimo) → REFACTOR (suíte verde)
                    (nível e profundidade dos testes: ape-testes-backend)
-ape-frontend-* → por comportamento da HU:
-                   RED (teste que falha) → GREEN (mínimo) → REFACTOR (suíte verde)
-                   (nível e profundidade dos testes: ape-testes-frontend)
+ape-frontend-*    → por comportamento da HU:
+                    RED (teste que falha) → GREEN (mínimo) → REFACTOR (suíte verde)
+                    (nível e profundidade dos testes: ape-testes-frontend)
 ape-blueprint  → quando contrato/schema/fluxo mudou: a atualização de docs afetadas
                    (DER, fluxos, regras, C4) é território dela (`ape-docs`/`ape-c4` rodam lá)
 ape-code-review→ revisão do diff completo, incluindo a evidência TDD, antes do commit
@@ -239,6 +240,7 @@ A ordem acima é de camadas; o ciclo TDD corre dentro de cada fase, comportament
 - [ ] Nenhum warning novo de lint/analyzer
 - [ ] Constituição respeitada (`docs/engenharia/constitution.md`): nenhuma regra [B] violada; [I] violada só com justificativa aceita pelo usuário
 - [ ] Documentação atualizada se contrato, schema ou fluxo mudou: `docs/` (fluxos, MER/DER, regras) atualizadas **via `ape-blueprint`** — você sinalizou a mudança; OpenAPI/Swagger do código é verificado aqui
+- [ ] Nenhum documento tocado pela demanda cita skill, agente ou mecanismo interno (nome/prefixo `ape-*`, caminho `.opencode/skills/...`, delegação/orquestrador/portão): `docs/` é lido pela alta gestão (presidência, diretoria e gerências) e pelas equipes técnicas e descreve o produto e o sistema, nunca a automação que o produziu — menção encontrada volta via `ape-blueprint` para correção; portão fechado até sumir
 - [ ] **Diagramas Mermaid validados** se algum `.md` com ` ```mermaid ` foi criado/alterado: `python .opencode/skills/ape-docs/scripts/validate_mermaid.py docs` com **0 erros** (script da `ape-docs`; diagrama quebrado no render é bug de documentação)
 - [ ] **Estrutura de `docs/` validada** se a `ape-docs` atuou (criou/ moveu documento): `python .opencode/skills/ape-docs/scripts/validate_docs_structure.py docs` com **0 erros** (documento obrigatório ausente, caminho legado, fluxo agregado, índice do README incompleto = portão fechado)
 - [ ] Revisão de código executada (ape-code-review) sem bloqueante pendente
@@ -278,6 +280,7 @@ Preserve integralmente os demais itens, histórias e metadados do arquivo.
 11. **Não declare pronto o que você não executou.** Instruções "para rodar" não substituem rodar: se a ferramenta está na máquina (docker, dotnet, npm, python), execute você mesmo e confirme o resultado — o usuário deve receber o sistema funcionando, não uma lista de comandos. "Pronto para usar" só depois de usar.
 12. **Teste Vivo: nenhum processo órfão, nenhum comando bloqueante.** Todo servidor/processo iniciado para verificar (dotnet run, npm run dev, java -jar, uvicorn) sobe em segundo plano (nunca foreground — trava a sessão esperando um exit que não vem) e morre imediatamente após a verificação, sucesso ou falha — deixar servidor rodando é erro fatal: ocupa porta, esconde estado e quebra execuções futuras. Só containers de infraestrutura (via `ape-docker`) permanecem. Sempre que possível, prefira provar o comportamento com **testes de integração** (que sobem e derrubam o host sozinhos) a levantar servidor manualmente — é a opção sem risco de travar.
 13. **TDD é o caminho padrão do comportamento.** Nenhum comportamento implementável e verificável entra sem teste que falhe antes da implementação; exceções (descoberta, prototipação, exploração arquitetural) são declaradas como tal e nunca apresentadas como entrega validada. O ciclo respeita as ferramentas, thresholds e níveis de teste da constituição — que não precisa declarar TDD — e refatorações só acontecem com a suíte verde e em commit separado.
+14. **Terminantemente proibido referenciar skill ou mecanismo interno em documento que a demanda gera ou toca.** Vale para o README do scaffold, para a marcação no backlog e nos critérios da história e para qualquer `docs/` atualizado via `ape-blueprint`: nada de nome ou prefixo de skill (`ape-*`), caminho interno (`.opencode/skills/...`), delegação, orquestrador, portão ou subagente dentro do texto. O documento é lido pela alta gestão (presidência, diretoria e gerências) e pelas equipes técnicas, dentro e fora do APE — ele registra o comportamento e a decisão, nunca quem, quando ou qual ferramenta o produziu. Achou menção em documento entregue: o portão não fecha, devolva para correção.
 
 ## Base compartilhada
 

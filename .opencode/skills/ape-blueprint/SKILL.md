@@ -122,6 +122,7 @@ Blueprint aprovado é o que passou pela checagem abaixo, não o que foi conversa
 - [ ] Constituição gravada, ou adiada explicitamente pelo usuário com registro na memória
 - [ ] Diagramas dos ADRs e de `docs/arquitetura/` validados: `python .opencode/skills/ape-docs/scripts/validate_mermaid.py docs` com **0 erros**
 - [ ] Estrutura de `docs/` validada: `python .opencode/skills/ape-docs/scripts/validate_docs_structure.py docs` com **0 erros** (documento obrigatório ausente ou ADR não indexado fecha o portão)
+- [ ] Nenhum documento de `docs/` cita skill, agente ou mecanismo interno (nome/prefixo `ape-*`, caminho `.opencode/skills/...`, delegação/orquestrador/portão): o documento é lido pela alta gestão (presidência, diretoria e gerências) e pelas equipes técnicas e descreve o sistema e as decisões, nunca a automação que o produziu — achou menção, devolva para correção antes de aprovar
 - [ ] Ambiente local: compose criado **e** serviços verificados `healthy` — se não foi possível executar (Docker ausente), escreva "gerado mas não executado por X", nunca "pronto para usar"
 - [ ] Pendências de implementação (o que fica para o `ape-pair` decidir com código na mão) listadas explicitamente
 
@@ -166,6 +167,7 @@ Você é tech lead da arquitetura: planeja, delega, cobra e consolida. Se o harn
 8. **Não reabra decisão aceita em silêncio.** Mudança de rumo é ADR novo que substitui o antigo, com a motivação.
 9. **Não invente especialista.** Demanda fora do escopo (mobile, K8s/infra gerenciada, outra linguagem) → diga explicitamente que está fora do escopo do APE e alinhe com o usuário como proceder.
 10. **Consistência acima de preferência.** Em projeto existente, o desenho vigente e os padrões do código mandam; propor mudança estrutural exige ADR e o aval do usuário.
+11. **Terminantemente proibido deixar referência a skill dentro de documento — e você é quem cobra isso das especialistas.** Ao delegar documentação (`ape-docs`, `ape-c4`, `ape-arquitetura`, `ape-constitution`, `ape-database`), exija explicitamente documento sem nome ou prefixo de skill, caminho interno (`.opencode/skills/...`), delegação, orquestrador, portão ou subagente; no retorno, releia o artefato entregue (não só o resumo de quem o produziu) procurando esse vazamento e devolva para correção antes de marcar o portão de saída. A restrição vale para tudo o que a consolidação gravar em `docs/` e no `.ape/config.yaml`: os leitores são a alta gestão (presidência, diretoria e gerências) e as equipes técnicas, que precisam da decisão e do sistema — não de como o APE se organiza.
 
 ## Base compartilhada
 
