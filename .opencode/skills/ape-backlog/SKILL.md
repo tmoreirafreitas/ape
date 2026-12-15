@@ -141,12 +141,12 @@ Decisões de produto: <decisões relevantes ou "nenhuma identificada">
 ### [HU-001-nome-da-feature]
 - [ ] Concluída
 
-Como <ator>, quero <ação>, para <benefício>.
+**Como** <ator>, **quero** <ação>, **para** <benefício>.
 
 ### [HU-002-outra-feature]
 - [ ] Concluída
 
-Como <ator>, quero <ação>, para <benefício>. Requer: HU-001
+**Como** <ator>, **quero** <ação>, **para** <benefício>. Requer: HU-001
 ```
 
 **Regras de apresentação:**
@@ -157,10 +157,11 @@ Como <ator>, quero <ação>, para <benefício>. Requer: HU-001
 
 ## 7. Restrições do artefato
 
-O documento gerado deve ser exclusivamente um artefato de produto, independente de ferramentas, agentes ou processos internos.
+O documento gerado deve ser exclusivamente um artefato de produto, independente de ferramentas, agentes ou processos internos. O leitor é de negócio e de alta gestão (presidência, diretoria e gerências), além das equipes técnicas: ele precisa da capacidade e do valor, não de como o documento foi produzido.
 
 É terminantemente proibido:
 - Referenciar, mencionar ou indicar qualquer outra skill, agente ou mecanismo de automação.
+- Incluir nomes, prefixos (`ape-*`) ou caminhos internos da automação (`.opencode/skills/...`), comandos ou instruções de uso de qualquer ferramenta interna.
 - Incluir instruções sobre quem ou qual ferramenta deverá consumir o backlog.
 - Inserir orientações de continuidade, delegação ou orquestração.
 - Incluir referências a processos internos de criação ou detalhamento de histórias.
@@ -179,7 +180,7 @@ Antes de apresentar o resultado, verifique:
 - [ ] Dependências são funcionalmente justificadas.
 - [ ] IDs são únicos e sequenciais.
 - [ ] Todos os checklists estão desmarcados.
-- [ ] O documento não contém referências a mecanismos internos.
+- [ ] O documento não contém referências a skills, agentes ou mecanismos internos.
 
 O backlog é um artefato vivo:
 - Permita inclusão, remoção e atualização de histórias.

@@ -98,6 +98,10 @@ Não transforme critérios de aceitação em histórias apenas para reduzir sua 
 Se o usuário decidir manter a HU, prossiga normalmente,
 registrando os riscos identificados em Sugestões.
 
+## Restrição do artefato
+
+O arquivo de cada história — e a linha `História:` que você insere no backlog — é documento de produto, lido pela alta gestão (presidência, diretoria e gerências), por quem não é técnico e pelas equipes técnicas, inclusive fora do APE. É **terminantemente proibido** referenciar, dentro dele, qualquer skill, agente ou mecanismo interno: nem nome ou prefixo de skill (`ape-story`, `ape-*`...), nem comando de acionamento, nem caminho interno (`.opencode/skills/...`), nem instrução de delegação, orquestração ou continuidade — quem lê precisa do comportamento, dos critérios e do plano, nunca de quem os escreveu nem de qual ferramenta os consumirá depois. Referencie só artefatos de produto (o backlog, outra história pelo ID); quando o plano depender de uma decisão ainda não tomada, nomeie a decisão (a arquitetura, a stack), nunca a skill que a registrará.
+
 ## Formato do arquivo
 
 ```markdown
@@ -106,10 +110,10 @@ registrando os riscos identificados em Sugestões.
 > Backlog: [HU-XXX-nome-da-feature](../backlog.md) · Requer: HU-YYY
 
 ## História
-Como <ator>, quero <ação>, para <benefício>.
+**Como** <ator>, **quero** <ação>, **para** <benefício>.
 
 ## Critérios de aceitação
-- [ ] Dado <contexto>, quando <ação>, então <resultado>.
+- [ ] **Dado** <contexto>, **quando** <ação>, **então** <resultado>.
 - [ ] ...
 
 ## Plano de execução
@@ -130,7 +134,7 @@ Como fica no backlog:
 ### [HU-XXX-nome-da-feature]
 - [ ] Concluída
 História: [HU-XXX-nome-da-feature](historias/HU-XXX-nome-da-feature.md)
-Como <ator>, quero <ação>, para <benefício>.
+**Como** <ator>, **quero** <ação>, **para** <benefício>.
 ```
 
 ## Exemplo
@@ -144,17 +148,17 @@ Como <ator>, quero <ação>, para <benefício>.
 Como paciente, quero agendar uma consulta em um horário livre de um profissional, para garantir meu atendimento.
 
 ## Critérios de aceitação
-- [ ] Dado que estou autenticado e escolhi um horário livre, quando confirmo o agendamento, então a consulta aparece na minha lista e o horário deixa de estar livre.
-- [ ] Dado que outro paciente ocupou o horário enquanto eu preenchia, quando confirmo, então recebo a mensagem de horário indisponível e nenhuma consulta é criada.
-- [ ] Dado que não estou autenticado, quando tento agendar, então sou levado ao login e o agendamento não é criado.
+- [ ] **Dado** que estou autenticado e escolhi um horário livre, **quando** confirmo o agendamento, **então** a consulta aparece na minha lista e o horário deixa de estar livre.
+- [ ] **Dado** que outro paciente ocupou o horário enquanto eu preenchia, **quando** confirmo, **então** recebo a mensagem de horário indisponível e nenhuma consulta é criada.
+- [ ] **Dado** que não estou autenticado, **quando** tento agendar, **então** sou levado ao login e o agendamento não é criado.
 
 ## Plano de execução
-- Dependência: HU-001 (conta e login do paciente) entregue.
-- Dados: consulta com paciente, profissional, horário e status; vínculo com a disponibilidade.
-- Backend: caso de uso de agendamento com verificação de conflito de horário e contrato de criação.
-- Frontend: seleção de horário e confirmação, com estado de erro para horário ocupado.
-- Testes: caminho feliz, conflito de concorrência e acesso sem autenticação.
-- Docs: fluxo de agendamento e contrato da API.
+- **Dependência:** HU-001 (conta e login do paciente) entregue.
+- **Dados:** consulta com paciente, profissional, horário e status; vínculo com a disponibilidade.
+- **Backend:** caso de uso de agendamento com verificação de conflito de horário e contrato de criação.
+- **Frontend:** seleção de horário e confirmação, com estado de erro para horário ocupado.
+- **Testes:** caminho feliz, conflito de concorrência e acesso sem autenticação.
+- **Docs:** fluxo de agendamento e contrato da API.
 
 ## Fora de escopo
 - Cancelamento e reagendamento.
@@ -175,6 +179,7 @@ Como paciente, quero agendar uma consulta em um horário livre de um profissiona
 - [ ] Plano ordenado e simples — nenhuma menção a stack (nem como decisão pendente ou dependência), sem estimativa e nada "para o futuro".
 - [ ] Fora de escopo concreto; sugestões que sugerem, não decidem — padrão citado só com indício concreto no código.
 - [ ] Nenhuma lacuna preenchida por suposição.
+- [ ] O arquivo da história não contém referência a skill, agente, comando de acionamento ou mecanismo interno — nem no cabeçalho, nem no plano de execução.
 - [ ] Arquivo existente não foi sobrescrito sem confirmação.
 
 Ao terminar, diga quais HUs foram enriquecidas, quais foram puladas e por quê, e o caminho dos arquivos. Não marque "Concluída".
