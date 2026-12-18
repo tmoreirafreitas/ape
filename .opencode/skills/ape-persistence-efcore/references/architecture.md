@@ -8,7 +8,7 @@ A persistência com EF Core separa claramente quem define o modelo, quem executa
 |---|---|---|
 | `DbContext` | Sessão do EF: change tracker, modelo, conexão/transação corrente | Não declara regra de negócio; não sai da infraestrutura |
 | `IEntityTypeConfiguration<T>` | Mapeamento entidade↔schema (tabela, colunas, chaves, índices, conversões) | Não executa nada; não consulta banco |
-| Repositório (por raiz de agregado) | Consultas intencionais via `DbContext.Set<T>()`, materialização/projeção, adição ao tracker | Não chama `SaveChanges`; não expõe `IQueryable`/`Expression`/DbContext |
+| Repositório (por raiz de agregado) | Consultas intencionais via `DbContext.Set<T>()`, materialização/projeção, adição ao tracker, minimizando round-trips e N+1 | Não chama `SaveChanges`; não expõe `IQueryable`/`Expression`/DbContext |
 | `PagedList<T>` | Resultado paginado validado (itens + metadados) | Não consulta; não conhece EF |
 | Unit of Work (interface interna) | Fronteira transacional do caso de uso: um `SaveChangesAsync` consolida | Não contém regra de negócio |
 | `EfUnitOfWork` (infra) | Implementa o commit; traduz violações previsíveis de constraint para erro tipado | Não decide regra; não vaza detalhe do provedor para a API |
@@ -46,6 +46,7 @@ HTTP Request
 - Contém o `DbContext` concreto, as configurações, os repositórios concretos, o `EfUnitOfWork` e a factory design-time.
 - Conhece o provedor (Npgsql, SqlServer etc.), seus tipos, `RETURNING`/concorrência (`xmin` no Postgres), tradução de consultas e particularidades de migration.
 - Implementações concretas nascem `internal` quando o assembly já segue esse padrão (preferência do nome do assembly sobre preferência da skill).
+- Não habilita lazy loading proxies (`UseLazyLoadingProxies`) nem adiciona pacote de bulk/proxy/performance sem justificativa técnica e aprovação explícita; diretrizes de desempenho/evidências em [performance.md](performance.md).
 
 ### API/Host (composition root)
 
@@ -74,6 +75,7 @@ HTTP Request
 
 - Traduzir intenção de negócio em consulta EF: filtro, ordenação, projeção, paginação — tudo no banco, antes da materialização.
 - Escolher tracking de forma deliberada (ver referência de consultas) e materializar apenas o contrato prometido (agregado, DTO de leitura ou `PagedList<T>`).
+- Minimizar round-trips e eliminar N+1: carregamento explícito e planejado, consultas em lote por ids com limite e contagem de comandos dentro do orçamento do caso de uso (ver [performance.md](performance.md) e [querying-and-tracking.md](querying-and-tracking.md)).
 - Propagar `CancellationToken` em toda operação assíncrona.
 - Adicionar/remover agregados no tracker; **não** chamar `SaveChangesAsync` (quem commita é o Unit of Work), salvo desenho contrário documentado do projeto.
 
@@ -89,6 +91,7 @@ HTTP Request
 - **`EnableSensitiveDataLogging()` jamais em produção** (e em dev só com justificativa registrada): ele imprime valores de parâmetros no log — senha, token, documento e dado clínico vazam. Dado pessoal/sensível em log só mascarado (requisito da `ape-seguranca` e, no VIVORA, da Premissa VI da constituição).
 - Correlacionar comandos/consultas ao trace existente (OpenTelemetry/APM) por interceptores (`DbCommandInterceptor`) quando o projeto já usa OTel — nomear a operação pela intenção do repositório, anexar tags seguras (`db.system`, `db.operation`, `db.name` conforme a convenção) e não criar acoplamento rígido com um vendor.
 - Métricas úteis sem custo de design: duração e volume por operação de persistência, falhas de constraint traduzidas, conflitos de concorrência.
+- Em teste/dev, contagem de comandos/round-trips por operação (`DbCommandInterceptor` ou log de comandos) como evidência de ausência de N+1 e do orçamento de comandos (ver [performance.md](performance.md) e [testing-strategy.md](testing-strategy.md)); nunca logar parâmetro sensível.
 
 ## Compatibilidade e coexistência com Dapper
 
@@ -107,5 +110,6 @@ Ao implementar, registre quando aplicável:
 - Convenção de acesso do projeto (`Set<T>()` em código novo; getters confinados em projeto existente).
 - Estratégia de concorrência por agregado (token otimista ou não) e tratamento do conflito.
 - Estratégia de Unit of Work/transação explícita (ver [transaction-management.md](transaction-management.md)).
-- Convenções de logging/interceptores e o que nunca vai para log.
-- Onde a fronteira EF↔Dapper passa, quando os dois coexistem.
+- Estratégia de logging/interceptores e o que nunca vai para log.
+- Orçamento de round-trips por operação, uso justificado de operações em massa/`AsSplitQuery`/consulta compilada e a evidência de medição (ver [performance.md](performance.md)).
+- Onde a fronteira EF↔Dapper passa, quando os dois coexistem (leitura crítica de performance com evidência de medição).

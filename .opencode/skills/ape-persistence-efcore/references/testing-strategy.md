@@ -2,6 +2,8 @@
 
 Esta referência detalha **o que provar** sobre a persistência EF nos testes. A estratégia geral (pirâmide, banco real, dados de teste, mocks) é da `ape-testes-backend` — ela governa; aqui ficam os cenários específicos do EF Core. Em caso de conflito desta referência com a `ape-testes-backend` ou com a constituição do projeto, valem a constituição e a skill de testes.
 
+> Desempenho: orçamento de round-trips, eliminação de N+1 e evidências em [performance.md](performance.md). Os cenários de contagem de comandos abaixo tornam essas regras verificáveis em integração.
+
 ## Princípios
 
 - **Unidade valida lógica e contratos**: `PagedList<T>`, validações de argumento, tradução de exceções do Unit of Work com dublês de `DbContext` quando viável, invariantes de domínio.
@@ -39,6 +41,10 @@ Esta referência detalha **o que provar** sobre a persistência EF nos testes. A
 | Tracking para escrita | Integração | carregar agregado, invocar método de negócio, commitar via Unit of Work, reler em **nova sessão** e conferir o estado persistido |
 | `AsNoTracking`/projeção | Integração | DTO correto; mutação no objeto retornado **não** persiste após commit (não estava rastreado) |
 | Sem N+1/inflate | Integração | listagem com relacionamentos retorna conjunto correto sem duplicar raiz (explosão cartesiana) quando há coleções |
+| Sem N+1 (comandos) | Integração | contador de comandos (`DbCommandInterceptor`): listas com quantidades diferentes de itens retornados (ex.: página de 5 e de 20) executam a **mesma** quantidade de comandos; nenhum comando cresce por item |
+| Orçamento de round-trips | Integração | leitura simples = 1 comando; listagem paginada sem relacionamento = 2 (`count` + página, mesmos filtros); dentro do orçamento definido para o caso de uso |
+| Lote de escrita único | Integração | inserir/alterar/remover N itens no mesmo caso de uso chama `SaveChanges` **uma vez** via Unit of Work, sem commit por item; número de comandos SQL pode variar com *batching* do provedor (medir se requisito numérico) |
+| SQL enxuto | Integração/Revisão | SQL conferido (`ToQueryString`/log de comandos) projeta só colunas necessárias, filtra/ordena/pagina no banco e não materializa coleção para operar em memória |
 | `CancellationToken` | Integração/Unit | cancelamento interrompe a operação (`OperationCanceledException` ou término sem escrita parcial) |
 | `ExecuteUpdate`/`ExecuteDelete` | Integração | só onde o desenho usa: linhas afetadas conferidas; 0 linhas quando a regra depende disso vira o erro esperado, não sucesso silencioso |
 
@@ -107,6 +113,87 @@ Além de testes de comportamento, a fronteira se prova por construção e por te
 - `DbContext`, `DbSet`, `IQueryable`, `EntityEntry` só aparecem em arquivos da infraestrutura — busca textual no diff não encontra uso fora dela.
 - Repositórios não chamam `SaveChangesAsync` (está no Unit of Work); expedientes de execução imediata (`ExecuteUpdate`) só nos pontos justificados.
 - Contexto registrado Scoped (`AddDbContext`), nunca Singleton nem instância compartilhada.
+- Lazy loading proxies sem uso (`UseLazyLoadingProxies` ausente); nenhum pacote novo de bulk/proxy/performance adicionado sem justificativa e aprovação explícita.
+- `EnableSensitiveDataLogging()` nunca habilitado em produção; contador/log de comandos só em dev/teste conforme a constituição e a `ape-seguranca`.
+
+## 8. Desempenho, round-trips e N+1 — como provar
+
+- **Prova determinística, não por tempo**: a evidência de ausência de N+1 e de orçamento de round-trips é a **contagem de comandos** interceptados na operação, comparada entre tamanhos diferentes de resultado (ex.: página de 5 e página de 20 itens) — o total deve permanecer o mesmo. Asserção de tempo não entra como teste unitário/portão (é instável); benchmark de tempo, quando necessário, roda em ambiente controlado e é anexado como evidência.
+- **Orçamento por operação**: documente no teste/caso de uso o número esperado (ex.: listagem paginada sem relacionamento = 2 comandos: `count` + página; leitura simples = 1; escrita = 1 chamada a `SaveChangesAsync`). Relacionamentos explícitos podem somar comandos justificados (ex.: `AsSplitQuery` para coleções independentes) — o esperado é o mesmo independentemente do número de itens retornados.
+- **Lote de escrita**: teste de integração prova que N inserções/atualizações/remoções do caso de uso passam por **um** `SaveChangesAsync` (e não um por item). O número exato de comandos SQL de um lote varia com o *batching* do provedor e sua configuração; meça quando o requisito for numérico, sem presumir.
+- **SQL conferido**: em consulta crítica, conferir `ToQueryString()`/log de comandos (apenas em dev/teste) para confirmar que filtro, ordenação, projeção, contagem e paginação estão no banco e que não há avaliação em cliente inesperada.
+
+Exemplo mínimo de contador de comandos para teste de integração (EF Core 8/9/10, Npgsql):
+
+```csharp
+using System.Data.Common;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+
+public sealed class CommandCounterInterceptor : DbCommandInterceptor
+{
+    private int _count;
+
+    public int Count => Volatile.Read(ref _count);
+
+    public void Reset() => Interlocked.Exchange(ref _count, 0);
+
+    public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+        DbCommand command,
+        CommandEventData eventData,
+        InterceptionResult<DbDataReader> result,
+        CancellationToken cancellationToken = default)
+    {
+        Interlocked.Increment(ref _count);
+        return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
+    }
+
+    public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
+        DbCommand command,
+        CommandEventData eventData,
+        InterceptionResult<int> result,
+        CancellationToken cancellationToken = default)
+    {
+        Interlocked.Increment(ref _count);
+        return base.NonQueryExecutingAsync(command, eventData, result, cancellationToken);
+    }
+
+    public override ValueTask<InterceptionResult<object>> ScalarExecutingAsync(
+        DbCommand command,
+        CommandEventData eventData,
+        InterceptionResult<object> result,
+        CancellationToken cancellationToken = default)
+    {
+        Interlocked.Increment(ref _count);
+        return base.ScalarExecutingAsync(command, eventData, result, cancellationToken);
+    }
+}
+```
+
+Uso no teste (com fixtures e banco real — nunca só InMemory):
+
+```csharp
+var counter = new CommandCounterInterceptor();
+var options = new DbContextOptionsBuilder<AppDbContext>()
+    .UseNpgsql(fixture.ConnectionString)
+    .AddInterceptors(counter)
+    .Options;
+
+await using var context = new AppDbContext(options);
+var repository = new EfOrderRepository(context);
+
+// Mesmo cenário com 5 e com 20 itens na página: N+1 faria o total crescer com os itens.
+counter.Reset();
+await repository.ListByCustomerAsync(customerId, pageNumber: 1, pageSize: 5, CancellationToken.None);
+var smallPageCommands = counter.Count;
+
+counter.Reset();
+await repository.ListByCustomerAsync(customerId, pageNumber: 1, pageSize: 20, CancellationToken.None);
+var largePageCommands = counter.Count;
+
+largePageCommands.Should().Be(smallPageCommands); // ex.: 2 comandos (count + página) nas duas
+```
+
+> O contador deve ser registrado apenas no `DbContextOptions` de teste/dev, nunca como log verboso/sensível em produção. O fixture de banco real e o teste de paginação estão em [examples.md](examples.md); os cenários completos de integração estão na seção 6 desta referência e em [testing-strategy.md](testing-strategy.md).
 
 ## Checklist de entrega
 
@@ -116,3 +203,6 @@ Além de testes de comportamento, a fronteira se prova por construção e por te
 - [ ] Unit of Work: commit único, rollback, tradução de violação previsível e de conflito de concorrência cobertos com banco real.
 - [ ] Migrations: do zero, sobre schema anterior com dados, e rollback testado onde suportado.
 - [ ] Setup usa `MigrateAsync` (nunca `EnsureCreated`), banco real isolado e descartável; nada de EF InMemory como "integração".
+- [ ] N+1 provado ausente por contagem de comandos (mesma contagem para páginas de tamanhos diferentes) e orçamento de round-trips respeitado.
+- [ ] Lote de escrita coberto: um `SaveChangesAsync` por caso de uso, sem commit por item.
+- [ ] SQL de consulta crítica conferido; nenhum log de comando sensível habilitado em produção.

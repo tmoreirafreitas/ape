@@ -329,3 +329,112 @@ grep "EntityFrameworkCore|DbContext|IQueryable|SaveChanges" src/Application src/
 → nenhum resultado. SaveChanges vive só no EfUnitOfWork (infraestrutura);
   casos de uso falam com IOrderRepository e IUnitOfWork.
 ```
+
+## 9. Lote de escrita: várias inserções num único commit
+
+```csharp
+// Infrastructure/Persistence/EfOrderRepository.cs (adicione ao repositório)
+public Task AddRangeAsync(IEnumerable<Order> orders, CancellationToken ct) =>
+    context.Set<Order>().AddRangeAsync(orders, ct);
+```
+
+```csharp
+// Caso de uso: monta o lote e commita uma vez — nunca SaveChanges por item
+var orders = command.Items
+    .Select(item =>
+    {
+        var order = new Order(Guid.NewGuid(), command.CustomerId);
+        order.AddItem(item.ProductId, item.Quantity, item.UnitPrice);
+        return order;
+    })
+    .ToList();
+
+await _orders.AddRangeAsync(orders, ct);
+await _unitOfWork.CommitAsync(ct); // um SaveChangesAsync para o lote inteiro
+```
+
+`AddRange`/`AddRangeAsync` só preparam o tracker; o commit único é do Unit of Work. `AddAsync` individual não é necessário por ser assíncrono (só com gerador de valor assíncrono) e nunca deve ser acompanhado de `SaveChangesAsync` dentro do laço. Para volume acima do limite de lote do projeto, divida em lotes limitados antes de montar o tracker.
+
+## 10. Consulta em lote por ids (evitar N+1)
+
+```csharp
+// NÃO FAÇA: N+1 — uma consulta ao banco por item da lista
+foreach (var item in orderItems)
+{
+    var product = await _products.GetByIdAsync(item.ProductId, ct);
+    // ...
+}
+```
+
+```csharp
+// FAÇA: uma consulta para todos os ids (respeitando o limite de lote do projeto)
+public async Task<IReadOnlyList<ProductSummary>> GetSummariesByIdsAsync(
+    IReadOnlyCollection<Guid> productIds, CancellationToken ct)
+{
+    var ids = productIds.Distinct().ToArray();
+    if (ids.Length == 0)
+        return [];
+
+    return await context.Set<Product>()
+        .AsNoTracking()
+        .Where(p => ids.Contains(p.Id))
+        .Select(p => new ProductSummary(p.Id, p.Name, p.UnitPrice))
+        .ToListAsync(ct);
+}
+```
+
+- `Contains` sobre coleção de ids é traduzido para `IN`/equivalente no provedor; para listas grandes, divida em lotes dentro do limite definido pelo projeto — nunca um `IN` sem teto.
+- A consulta recupera só os campos do DTO de resumo; não carrega a entidade inteira para depois mapear em memória.
+- Alternativa para relacionamentos já necessários na página: projetar na consulta original (`Select` com `Count`/join) ou carregar explicitamente por `Include` mínimo; nunca completar a lista com consultas por item.
+
+## 11. Filtrar, contar e agregar no banco (projeção sem materializar coleção)
+
+```csharp
+public async Task<PagedList<OrderWithItemCount>> ListWithItemCountAsync(
+    Guid customerId, int pageNumber, int pageSize, CancellationToken ct)
+{
+    var query = context.Set<Order>()
+        .AsNoTracking()
+        .Where(o => o.CustomerId == customerId);
+
+    var count = await query.CountAsync(ct);
+
+    var items = await query
+        .OrderByDescending(o => o.CreatedAt)
+        .ThenBy(o => o.Id) // desempate determinístico
+        .Skip((pageNumber - 1) * pageSize)
+        .Take(pageSize)
+        .Select(o => new OrderWithItemCount(
+            o.Id, o.Status.ToString(), o.TotalAmount, o.Items.Count))
+        .ToListAsync(ct);
+
+    return new PagedList<OrderWithItemCount>(items, count, pageNumber, pageSize);
+}
+```
+
+- `o.Items.Count` é traduzido para agregação/contagem no SQL; a coleção **não** é materializada e não há consulta por pedido.
+- Filtro, ordenação, paginação, contagem e projeção permanecem no banco; `items` contém só a página.
+- Quando a página realmente precisa do conteúdo da coleção, carregue explicitamente (uma única coleção: `Include` mínimo; **duas ou mais coleções independentes**: `AsSplitQuery()` para evitar explosão cartesiana, ciente de que são mais comandos justificados). Para resposta de API, prefira projeção em DTO; não faça `Include` indiscriminado só "por garantia".
+
+## 12. Operações em massa: atualização e exclusão condicionadas
+
+```csharp
+// Atualização condicional em massa: executa no banco, sem materializar agregados
+public Task<int> ExpirePendingOrdersAsync(DateTimeOffset cutoff, CancellationToken ct) =>
+    context.Set<Order>()
+        .Where(o => o.Status == OrderStatus.Pending && o.CreatedAt < cutoff)
+        .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, OrderStatus.Cancelled), ct);
+
+// Exclusão condicionada de entidade hipotética de retenção (fora de agregado com invariantes)
+public Task<int> PurgeAuditBeforeAsync(DateTimeOffset cutoff, CancellationToken ct) =>
+    context.Set<AuditEntry>()
+        .Where(a => a.CreatedAt < cutoff)
+        .ExecuteDeleteAsync(ct);
+```
+
+- `ExecuteUpdateAsync`/`ExecuteDeleteAsync` **executam na hora**, sem tracking, sem eventos de domínio e sem `SaveChanges` do Unit of Work: só valem onde a regra dispensa carregar o agregado. Confira as linhas afetadas no caso de uso quando o resultado importar (0 pode ser erro de negócio).
+- Se a operação em massa participar de um fluxo que exige atomicidade com outra escrita, use transação explícita (ver seção 6 e [transaction-management.md](transaction-management.md)); `ExecuteUpdate`/`ExecuteDelete` não participam do commit do Unit of Work.
+- Exclusão de **agregado** não usa `ExecuteDelete` para atalhar invariantes/cascade: carregue a raiz rastreada e remova-a pelo repositório, com cascade mapeado.
+- Para listas grandes, respeite o limite de lote do projeto (divida em lotes limitados, em vez de um `WHERE` sem teto).
+
+A evidência de ausência de N+1 por contagem de comandos (`DbCommandInterceptor`) e os testes de integração correspondentes são mostrados em [testing-strategy.md](testing-strategy.md); o orçamento de round-trips e o critério de decisão de 7 perguntas estão em [performance.md](performance.md).

@@ -1,5 +1,7 @@
 # Consultas, Tracking e Paginação
 
+> Desempenho: orçamento de round-trips, eliminação de N+1, batching, evidências e critérios de aceite em [performance.md](performance.md). As regras desta referência continuam normativas e valem junto com aquelas.
+
 ## Intenção sobre mecanismo
 
 O contrato do repositório expressa **negócio**, não LINQ:
@@ -37,8 +39,9 @@ Regras que decorrem da tabela:
 - Coleções relacionadas necessárias ao agregado entram pelo repositório da raiz — nunca navegando de um agregado para o objeto de outro agregado (referência entre agregados é por identidade; ver `../../ape-arquitetura/references/implementing-ddd.md`).
 - Várias coleções no mesmo nível num único `Include` multiplicam linhas (explosão cartesiana) e duplicam a raiz na materialização: use `AsSplitQuery()` quando houver mais de uma coleção independente, ou consultas separadas por intenção.
 - `Include` filtrado (`.Include(x => x.Items.Where(...))`, EF Core 5+) quando só um subconjunto da coleção interessa.
-- **N+1**: não habilite lazy-loading proxies por reflexo. Carregamento implícito ao acessar navegação fora do repositório esconde consultas, quebra sob `AsNoTracking`/sessão encerrada e torna o custo invisível na intenção. Carregue explicitamente no repositório, por projeção ou `Include` deliberado.
-- Detecção prática de N+1: ligar o log de comandos em dev/teste e contar comandos por requisição; mais de um comando por item de lista = N+1 até prova em contrário.
+- **N+1**: não habilite lazy-loading proxies por reflexo (`UseLazyLoadingProxies`/pacote de proxies não é mecanismo padrão). Carregamento implícito ao acessar navegação fora do repositório esconde consultas, quebra sob `AsNoTracking`/sessão encerrada e torna o custo invisível na intenção. Carregue explicitamente no repositório, por projeção ou `Include` deliberado.
+- **Nunca consulte dentro de laço** (`foreach`/`Select` assíncrono sobre a lista) para buscar item, pai, filho, existência ou contagem: colete os ids e faça uma consulta em lote (`Contains`/join/`GroupBy`), respeitando o limite de lote do projeto, ou projete o relacionamento na consulta original. Mais de um comando por item de lista = N+1 até prova em contrário.
+- Detecção prática de N+1: ligar o log de comandos em dev/teste ou interceptar comandos (`DbCommandInterceptor`) e contar comandos por operação; a prova de ausência é o teste de integração em que o total de comandos não cresce com a quantidade de itens retornados (ver [performance.md](performance.md) e [testing-strategy.md](testing-strategy.md)).
 
 ## Cardinalidade: escolher o operador certo
 
@@ -137,7 +140,9 @@ EF Core parametriza automaticamente as consultas LINQ. SQL manual é a exceção
 - [ ] Contrato por intenção; sem `Expression`, `IQueryable`, `DbSet` ou `GenericRepository` vazados.
 - [ ] Tracking decidido pela finalidade (`AsNoTracking`+projeção para leitura/DTO; tracking só para alterar o agregado).
 - [ ] Filtro, ordenação, projeção e paginação resolvidos no banco; SQL conferido em consulta crítica.
-- [ ] `Include` mínimo e deliberado; sem lazy loading implícito; N+1 investigado quando aparece comando por item.
+- [ ] `Include` mínimo e deliberado; sem lazy loading implícito; N+1 investigado e provado ausente quando aparece comando por item.
 - [ ] Paginação padrão 10, ordenação determinística com desempate, count com os mesmos filtros.
-- [ ] `CancellationToken` propagado; nenhuma operação concorrente sobre a mesma instância.
+- [ ] Cancelamento: `CancellationToken` propagado; nenhuma operação concorrente sobre a mesma instância.
 - [ ] `ExecuteUpdate`/`ExecuteDelete`/`FromSql` só onde justificados, com os riscos registrados.
+- [ ] Nenhuma consulta por item em laço; carregamento em lote por ids com limite e contagem de comandos que não cresce com a quantidade de itens retornados.
+- [ ] Escritas agrupadas no tracker e consolidadas em um único `SaveChangesAsync` por caso de uso via Unit of Work; operações em massa com linhas afetadas/atomicidade tratadas (ver [performance.md](performance.md)).

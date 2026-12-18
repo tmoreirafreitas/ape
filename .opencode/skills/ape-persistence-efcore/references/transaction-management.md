@@ -1,11 +1,13 @@
 # Transações, Unit of Work e Concorrência
 
+> Desempenho: orçamento de round-trips, batching e evidências em [performance.md](performance.md). Transação não é mecanismo de redução de round-trips; consistência, atomicidade e concorrência prevalecem sobre desempenho.
+
 ## O modelo do EF: `SaveChanges` é a fronteira atômica
 
 Um `SaveChangesAsync` consolida **todas** as mudanças rastreadas do `DbContext` numa única transação do provedor (uma transação por contexto por chamada): ou grava tudo, ou não grava nada. É essa a unidade de trabalho do EF — e é por isso que o desenho desta skill tem um único ponto de commit por caso de uso.
 
-- Repositórios preparam o tracker (consultas com tracking, `Add`, remoção) e **não** chamam `SaveChangesAsync`.
-- O `EfUnitOfWork.CommitAsync` chama `SaveChangesAsync` uma vez, no fim do caso de uso (ver [architecture.md](architecture.md)).
+- Repositórios preparam o tracker (consultas com tracking, `Add`, `AddRange`, `Remove`, `RemoveRange`, alterações) e **não** chamam `SaveChangesAsync`.
+- O `EfUnitOfWork.CommitAsync` chama `SaveChangesAsync` uma vez, no fim do caso de uso (ver [architecture.md](architecture.md)). Várias escritas do caso de uso são agrupadas nesse **único commit** — nunca `SaveChangesAsync` por item em laço.
 - Leitura nunca commita: caso de uso somente-leitura não chama Unit of Work.
 
 Exceção consciente: `ExecuteUpdateAsync`/`ExecuteDeleteAsync` e SQL via `FromSql` executam **na hora**, fora desse ponto único. Se entrarem num fluxo que precisa de atomicidade com o restante, o fluxo precisa da transação explícita abaixo — ou o desenho documenta por que a execução imediata basta. Silenciosamente misturar os dois modelos é o erro que esta seção existe para evitar.
@@ -71,7 +73,7 @@ O banco é a última garantia de unicidade/integridade — corridas que a verifi
 
 ## Checklist transacional
 
-- [ ] Um `SaveChangesAsync` por caso de uso via Unit of Work; repositórios não commitam.
+- [ ] Um `SaveChangesAsync` por caso de uso via Unit of Work; repositórios não commitam; escritas em lote no tracker, nenhum `SaveChanges` por item.
 - [ ] Transação explícita só nos casos justificados; quem inicia finaliza; sem aninhamento; participante não finaliza transação alheia.
 - [ ] Um agregado por transação onde a regra vale; fato + outbox no mesmo commit quando há publicação.
 - [ ] Nenhuma integração externa demorada com transação/`SaveChanges` pendente.

@@ -1,6 +1,6 @@
 ---
 name: ape-persistence-efcore
-description: Especialista em persistência e acesso a dados com Entity Framework Core no APE. Define e aplica padrões de DbContext, repositories, consultas, tracking, paginação, mapeamentos, migrations, transações e testes de persistência. Utilizada pela ape-backend-csharp em qualquer atividade relacionada ao EF Core.
+description: Especialista em persistência e acesso a dados com Entity Framework Core no APE. Define e aplica padrões de DbContext, repositories, consultas, tracking, paginação, desempenho (round-trips, N+1, batching), mapeamentos, migrations, transações e testes de persistência. Utilizada pela ape-backend-csharp em qualquer atividade relacionada ao EF Core.
 ---
 
 # APE — Persistência e EF Core
@@ -32,7 +32,23 @@ Em projetos existentes, leia o código e preserve as convenções estabelecidas,
 - Não execute operações concorrentes sobre a mesma instância de `DbContext`.
 - Operações assíncronas devem propagar `CancellationToken`.
 
-## 3. Paginação
+## 3. Desempenho: round-trips, N+1 e lotes
+
+Diretrizes completas, critério de decisão interno (7 perguntas), medição/evidências e critérios de aceite em [references/performance.md](references/performance.md).
+
+- O banco executa filtro, ordenação, projeção, agregação, contagem e paginação; nunca traga coleção para operar em memória.
+- Leitura para DTO/resposta: `AsNoTracking()` + `Select()` somente dos campos necessários. Leitura para escrita: tracking apenas do agregado que será alterado, carregando só o necessário à regra.
+- Elimine N+1: lazy loading não é mecanismo padrão (não habilite proxies por reflexo) e consulta por item dentro de laço é proibida; carregue relacionamentos de forma explícita e planejada (projeção, `Include` mínimo, `AsSplitQuery()` só para múltiplas coleções, consulta em lote por ids com limite).
+- Agrupe escritas no tracker (`AddRange`/`RemoveRange`/alterações) e consolide em um único `SaveChangesAsync` por caso de uso via Unit of Work; nunca `SaveChangesAsync` por item.
+- Operações em massa (`ExecuteUpdate`/`ExecuteDelete`) só onde invariantes/eventos dispensam, com linhas afetadas conferidas, limite de lote respeitado e transação explícita quando a atomicidade exigir.
+- Não reconsulte o que já está rastreado na mesma unidade de trabalho; não use `Update()`/`Attach()` em grafo destacado como atalho.
+- Consistência e concorrência prevalecem sobre desempenho: não remova token de concorrência, não fragmente transação nem sobrescreva para reduzir round-trip.
+- Orçamento mínimo de comandos: leitura simples = 1; listagem paginada = 2 (`count` + página, com os mesmos filtros); escrita = um commit via Unit of Work — mais apenas as consultas estritamente necessárias e justificadas.
+- Otimização sem evidência não é padrão: consulta compilada, SQL bruto, *split query* ou extensão de bulk exigem medição e justificativa. Nenhum pacote NuGet novo sem justificativa técnica e aprovação explícita do usuário.
+- Evidência obrigatória: contagem de comandos por operação em teste de integração/log (não cresce com a quantidade de itens retornados), SQL conferido nas consultas críticas e teste de ausência de N+1 comparando páginas de tamanhos diferentes; log de comandos só em dev/teste conforme a constituição, sem dado sensível.
+- Desempenho não flexibiliza as restrições da seção 1 nem decisões da `ape-database`.
+
+## 4. Paginação
 
 Toda consulta de listagem deve ser paginada, com tamanho padrão de 10 registros.
 
@@ -55,7 +71,7 @@ Regras:
 - Executar contagem e recuperação dos registros no banco.
 - Não permitir listagens ilimitadas, salvo exceção justificada e aprovada.
 
-## 4. Mapeamento e migrations
+## 5. Mapeamento e migrations
 
 - Utilize exclusivamente `IEntityTypeConfiguration<T>` para mapear entidades.
 - O `OnModelCreating` deve apenas registrar configurações, preferencialmente com `ApplyConfigurationsFromAssembly()`.
@@ -67,7 +83,7 @@ Regras:
 - Respeite as diretrizes e decisões da `ape-database`.
 - Não execute migrations em ambientes compartilhados ou produtivos sem autorização explícita.
 
-## 5. Transações e concorrência
+## 6. Transações e concorrência
 
 - Respeite os limites transacionais dos agregados e casos de uso, conforme a arquitetura definida.
 - Observe a regra de um agregado por transação quando estabelecida pelo projeto.
@@ -76,7 +92,7 @@ Regras:
 - Trate conflitos explicitamente, sem sobrescrever alterações de terceiros.
 - Não introduza retries sem avaliar idempotência e consequências de repetição.
 
-## 6. Testes
+## 7. Testes
 
 - Utilize testes de integração com banco real para validar comportamento relacional e específico do provedor.
 - Não considere provedores em memória suficientes para comprovar integridade relacional, índices ou comportamento real de migrations.
@@ -84,7 +100,7 @@ Regras:
 - Utilize Testcontainers conforme a infraestrutura e as convenções do projeto.
 - Não substitua testes de integração por mocks quando o objetivo for validar o EF Core ou o provedor real.
 
-## 7. Governança
+## 8. Governança
 
 As convenções são obrigatórias. Qualquer exceção exige justificativa técnica, apresentação dos impactos e aprovação explícita do usuário.
 
@@ -103,6 +119,10 @@ Nunca:
 - [ ] Tracking adequado à finalidade da consulta.
 - [ ] Paginação padrão de 10, ordenada e determinística.
 - [ ] Projeções eficientes e `CancellationToken` propagado.
+- [ ] Round-trips mínimos por operação; nenhuma consulta por item em laço; N+1 provado ausente (contagem de comandos não cresce com a quantidade de itens retornados).
+- [ ] Escritas em lote preparadas no tracker e um único `SaveChangesAsync` por caso de uso; operações em massa justificadas, com linhas afetadas e atomicidade tratadas.
+- [ ] Evidência de desempenho registrada (contagem de comandos/SQL) sem log com dado sensível em produção.
+- [ ] Restrições arquiteturais preservadas; nenhum pacote NuGet novo sem justificativa e aprovação.
 - [ ] Mapeamentos com `IEntityTypeConfiguration<T>`.
 - [ ] Migrations revisadas e aprovadas conforme as decisões do projeto.
 - [ ] Transações e concorrência respeitam os agregados.
