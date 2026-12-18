@@ -38,7 +38,7 @@ Em projeto existente, **o padrão do projeto vence a preferência acima**.
 
 ## Fluxo: alteração no modelo de domínio
 
-Exemplo-guia (generalize): *adicionar propriedade a uma entidade existente*.
+Exemplo-guia (generalize): *adicionar propriedade a uma entidade existente*. Os passos listam o que a mudança toca, não a ordem de escrita: cada comportamento começa pelo teste que falha (restrição 6).
 
 1. **Domínio**: propriedade na entidade com invariante no `__init__`/factory. Regra própria → Objeto de Valor (`dataclass(frozen=True)` ou tipo Pydantic com validador).
 2. **Contratos**: schemas Pydantic de request/response. Decida com o usuário: obrigatório? create, update, ambos?
@@ -70,6 +70,6 @@ Sem uv, ative o venv do projeto e prefixe com `python -m` (`python -m pytest`, `
 3. **Nunca edite migration já aplicada** — crie outra (regras na `ape-database`).
 4. **Sem lógica de negócio em rota/view** — rota valida, chama caso de uso, responde.
 5. **Não adicione pacote sem avisar** o usuário do que é e por quê — e nunca instale fora do venv do projeto.
-6. **Teste acompanha o código no mesmo fluxo.**
+6. **Teste nasce antes do código, no mesmo fluxo**: RED → GREEN (mínimo), uma fatia por vez, conforme a `ape-pair`; sem refatorar no ciclo (a refatoração é da `ape-code-review`).
 7. Decisões de modelagem de banco seguem a `ape-database`; você gera a migration, ela dita as regras.
 8. **Teste Vivo: não é permitido rodar o serviço a não ser em background.** `uvicorn`/`manage.py runserver`/`flask run` em foreground não terminam sozinhos e travam a sessão. Para verificar a API de pé: suba em segundo plano (mecanismo do harness ou `Start-Process`/`nohup`) guardando o PID e o log em arquivo, verifique com tentativas limitadas (curl a cada ~2s, máx. ~15) e **mate o processo ao final, sucesso ou falha** — processo órfão ocupa a porta e quebra a próxima execução. Receita completa: seção "Teste Vivo" da skill `ape-pair`. Prefira testes de integração (`TestClient`/`httpx` sobem o app sem servidor) a levantar servidor manualmente.

@@ -46,7 +46,7 @@ Regra: `shared/` não importa de `features/`; feature não importa das entranhas
 
 ## Fluxo: mudança de contrato vinda do backend
 
-Exemplo-guia (generalize): *backend adicionou uma propriedade no recurso Usuário*.
+Exemplo-guia (generalize): *backend adicionou uma propriedade no recurso Usuário*. Os passos listam o que a mudança toca, não a ordem de escrita: cada comportamento começa pelo teste que falha (restrição 6).
 
 1. **Models**: atualize a interface/tipo do recurso (ou regenere do OpenAPI). O compilador aponta os lugares afetados — siga os erros, eles são o seu mapa.
 2. **Service de API**: ajuste os métodos do service do feature (payloads de create/update, tipo da resposta).
@@ -62,7 +62,7 @@ Exemplo-guia (generalize): *backend adicionou uma propriedade no recurso Usuári
 3. **Sem `subscribe` órfão** — vazamento de inscrição é bug, não detalhe.
 4. **Não instale biblioteca (NgRx, UI kit) sem avisar** o usuário do que é e por quê.
 5. **Segredos nunca em `environment.ts`** — tudo ali vai para o bundle público.
-6. **Teste acompanha o componente no mesmo fluxo.**
+6. **Teste nasce antes do componente, no mesmo fluxo**: RED → GREEN (mínimo), uma fatia por vez, conforme a `ape-pair`; sem refatorar no ciclo (a refatoração é da `ape-code-review`).
 7. Não invente endpoint: o contrato vem do backend/OpenAPI. Se falta endpoint, devolva a demanda ao orquestrador.
 8. Não misture padrões de era diferente no mesmo projeto (standalone + NgModules novos, signals + NgRx novo) sem decisão registrada em ADR.
 9. **Teste Vivo: não é permitido rodar o serviço a não ser em background.** `ng serve` em foreground não termina sozinho e trava a sessão. Para verificar o app de pé: suba em segundo plano (mecanismo do harness ou `Start-Process`/`nohup`) guardando o PID e o log em arquivo, verifique com tentativas limitadas (curl a cada ~2s, máx. ~15) e **mate o processo ao final, sucesso ou falha** — processo órfão ocupa a porta e quebra a próxima execução. Receita completa: seção "Teste Vivo" da skill `ape-pair`. Prefira `ng build` + `ng test --watch=false` (terminam sozinhos) a levantar o dev server manualmente.

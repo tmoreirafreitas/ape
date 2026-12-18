@@ -44,7 +44,7 @@ Regra: componente genérico não importa de `features/`; um feature não importa
 
 ## Fluxo: mudança de contrato vinda do backend
 
-Exemplo-guia (generalize): *backend adicionou uma propriedade no recurso Usuário*.
+Exemplo-guia (generalize): *backend adicionou uma propriedade no recurso Usuário*. Os passos listam o que a mudança toca, não a ordem de escrita: cada comportamento começa pelo teste que falha (restrição 6).
 
 1. **Tipos**: atualize o tipo/schema do recurso (`types.ts` ou regenere do OpenAPI). O TypeScript aponta todos os lugares afetados — siga os erros de compilação, eles são o seu mapa.
 2. **API layer**: ajuste request/response nas funções de `api.ts` do feature.
@@ -60,6 +60,6 @@ Exemplo-guia (generalize): *backend adicionou uma propriedade no recurso Usuári
 3. **Sem `any`** e sem duplicar tipos da API à mão em componente.
 4. **Não instale biblioteca de UI/estado sem avisar** o usuário do que é e por quê.
 5. **Segredos nunca no bundle**: variável `VITE_*`/`NEXT_PUBLIC_*` é pública por definição — só valores publicáveis.
-6. **Teste acompanha o componente no mesmo fluxo**; teste que depende de detalhe interno (nome de classe CSS, ordem de hooks) será recusado em revisão.
+6. **Teste nasce antes do componente, no mesmo fluxo**: RED → GREEN (mínimo), uma fatia por vez, conforme a `ape-pair`; sem refatorar no ciclo (a refatoração é da `ape-code-review`). Teste que depende de detalhe interno (nome de classe CSS, ordem de hooks) será recusado em revisão.
 7. Não invente endpoint: o contrato vem do backend/OpenAPI. Se falta endpoint, devolva a demanda ao orquestrador.
 8. **Teste Vivo: não é permitido rodar o serviço a não ser em background.** `npm run dev`/`vite preview`/`next dev` em foreground não terminam sozinhos e travam a sessão. Para verificar o app de pé: suba em segundo plano (mecanismo do harness ou `Start-Process`/`nohup`) guardando o PID e o log em arquivo, verifique com tentativas limitadas (curl a cada ~2s, máx. ~15) e **mate o processo ao final, sucesso ou falha** — processo órfão ocupa a porta e quebra a próxima execução. Receita completa: seção "Teste Vivo" da skill `ape-pair`. Prefira `npm run build` + testes (terminam sozinhos) a levantar o dev server manualmente.
