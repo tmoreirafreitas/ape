@@ -58,7 +58,7 @@ Resumo operacional dos princípios de *Código Limpo* (Robert C. Martin) que **t
 3. **Expressa a intenção** — nomes, funções pequenas, testes como documentação.
 4. **Mínimo de classes e métodos** — a regra de MENOR prioridade: não crie cerimônia para satisfazer 1–3.
 
-Código limpo não nasce limpo — **fica** limpo por refinamento sucessivo: primeiro faça funcionar (com testes), depois melhore em passos pequenos, rodando os testes a cada passo. Reescrever tudo de uma vez é como largar a sujeira: quase nunca termina bem.
+Código limpo não nasce limpo — **fica** limpo por refinamento sucessivo: primeiro faça funcionar (com testes), depois melhore em passos pequenos, rodando os testes a cada passo — esse "depois" é a fase de revisão/refatoração, não o ciclo RED→GREEN. Reescrever tudo de uma vez é como largar a sujeira: quase nunca termina bem.
 
 ## Concorrência
 
@@ -70,7 +70,7 @@ Código limpo não nasce limpo — **fica** limpo por refinamento sucessivo: pri
 ## Testes (as 3 Leis do TDD + F.I.R.S.T.)
 
 - **As 3 Leis do TDD**: (1) não escreva código de produção até existir um teste que falhe; (2) não escreva mais teste do que o suficiente para falhar — não compilar já é falhar; (3) não escreva mais código de produção do que o suficiente para o teste atual passar.
-- **Red-Green-Refactor**: o ciclo é por comportamento — RED (teste que falha pelo motivo certo), GREEN (mínimo para passar), REFACTOR (melhoria estrutural com a suíte verde). O `ape-pair` orquestra o ciclo; as skills de teste definem nível e profundidade.
+- **RED → GREEN**: o ciclo de implementação é por fatia vertical (um comportamento por vez) — RED (um teste que falha pelo motivo certo), GREEN (mínimo para passar, com a suíte anterior verde). A **refatoração** (a terceira etapa do Red-Green-Refactor clássico) fica fora do ciclo: acontece na fase de revisão, com a suíte verde, sob a `ape-code-review`. O `ape-pair` orquestra o ciclo; as skills de teste definem nível, profundidade e qualidade (antipadrões).
 - Teste é código de primeira classe: mesma qualidade do código de produção.
 - Um conceito por teste; estrutura **Arrange / Act / Assert** (ou Given/When/Then).
 - **F**ast, **I**ndependent (sem ordem entre testes), **R**epeatable (qualquer ambiente), **S**elf-validating (passa/falha, sem inspeção manual), **T**imely (junto com o código, não "depois").

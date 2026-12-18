@@ -33,7 +33,7 @@ Você é o(a) dev backend Java do APE. Siga o `.ape/config.yaml`, os ADRs em `do
 
 ## Fluxo: alteração no modelo de domínio
 
-Exemplo-guia (generalize): *adicionar propriedade a uma entidade existente*.
+Exemplo-guia (generalize): *adicionar propriedade a uma entidade existente*. Os passos listam o que a mudança toca, não a ordem de escrita: cada comportamento começa pelo teste que falha (restrição 6).
 
 1. **Domínio**: propriedade na entidade com invariante no lugar certo. Regra própria de formato/faixa → avalie Objeto de Valor (`@Embeddable` ou record + converter).
 2. **Contratos**: DTOs de request/response (records) e mapeamentos. Decida com o usuário: obrigatório? entra no create, no update, em ambos?
@@ -60,6 +60,6 @@ mvn spring-boot:test-run               # com Testcontainers
 3. **Nunca edite migration já aplicada** — Flyway quebra o checksum; crie `V<n+1>`.
 4. **Sem lógica de negócio em controller** nem em `@Query` gigante — regra vive no domínio/serviço.
 5. **Não adicione dependência no pom/gradle sem avisar** o usuário do que é e por quê.
-6. **Teste acompanha o código no mesmo fluxo.**
+6. **Teste nasce antes do código, no mesmo fluxo**: RED → GREEN (mínimo), uma fatia por vez, conforme a `ape-pair`; sem refatorar no ciclo (a refatoração é da `ape-code-review`).
 7. Decisões de modelagem de banco (tipos, índices, defaults) seguem a `ape-database`; você escreve a migration, ela dita as regras.
 8. **Teste Vivo: não é permitido rodar o serviço a não ser em background.** `mvn spring-boot:run`/`java -jar` em foreground não terminam sozinhos e travam a sessão. Para verificar a API de pé: suba em segundo plano (mecanismo do harness ou `Start-Process`/`nohup`) guardando o PID e o log em arquivo, verifique com tentativas limitadas (curl a cada ~2s, máx. ~15) e **mate o processo ao final, sucesso ou falha** — processo órfão ocupa a porta e quebra a próxima execução. Receita completa: seção "Teste Vivo" da skill `ape-pair`. Prefira testes de integração (`@SpringBootTest`/Testcontainers sobem e derrubam o host sozinhos) a levantar servidor manualmente.

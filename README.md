@@ -106,7 +106,7 @@ Implementar as histórias por meio de squads de desenvolvimento especializadas.
 
 O `pair` coordena as atividades de backend, frontend, persistência, infraestrutura e testes, utilizando o backlog, as histórias, a constituição e a documentação arquitetural como referências.
 
-O desenvolvimento acontece em fatias verticais, priorizando entregas funcionais e demonstráveis.
+O desenvolvimento acontece em fatias verticais, priorizando entregas funcionais e demonstráveis. Cada fatia é um comportamento construído em ciclos curtos de TDD — um teste que falha (RED), depois o mínimo para passar (GREEN) — e a refatoração acontece na fase de revisão, não durante a implementação.
 
 **Resultado:** incrementos de software implementados e testados.
 
@@ -224,9 +224,9 @@ O APE utiliza skills especializadas, organizadas por responsabilidade. Cada conh
 
 | Skill | Responsabilidade |
 |---|---|
-| `ape-testes-backend` | Estratégia e execução de testes backend. |
-| `ape-testes-frontend` | Estratégia e execução de testes frontend. |
-| `ape-code-review` | Revisão de código, arquitetura, segurança e qualidade. |
+| `ape-testes-backend` | Estratégia, execução e qualidade dos testes backend (antipadrões de teste). |
+| `ape-testes-frontend` | Estratégia, execução e qualidade dos testes frontend. |
+| `ape-code-review` | Revisão de código, arquitetura, segurança e qualidade; conduz a refatoração. |
 | `ape-docker` | Containers, ambientes e infraestrutura local. |
 | `ape-git` | Versionamento, branches, commits e integração de código. |
 | `skill-creator` | Criação e manutenção de skills especializadas. |
@@ -265,10 +265,10 @@ A execução acontece por meio da colaboração entre os orquestradores e as ski
 
 **ape-pair**
 - Analisa a história e suas dependências.
-- Planeja a implementação incremental.
+- Planeja a implementação incremental em fatias verticais.
 - Delega atividades às squads especialistas.
 - Integra backend, frontend e persistência.
-- Coordena testes e revisão.
+- Exige o ciclo RED→GREEN por fatia e coordena testes e revisão.
 - Verifica a entrega e apresenta evidências.
 
 Cada skill executa sua responsabilidade específica e devolve resultados que podem ser avaliados pelo orquestrador.
